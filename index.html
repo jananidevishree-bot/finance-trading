@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Financial Planner</title>
+  
+  <!-- Modern Font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* Deep space dark mode theme */
+      --bg-color: #0f172a; 
+      --card-bg: rgba(30, 41, 59, 0.75); 
+      --text-main: #f8fafc; 
+      --text-muted: #94a3b8; 
+      --primary: #3b82f6; 
+      --primary-hover: #2563eb; 
+      --border-color: rgba(255, 255, 255, 0.08);
+      --accent-green: #10b981; 
+      --accent-purple: #c084fc;
+      --accent-yellow: #fde047;
+      --accent-red: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      /* Dynamic gradient background */
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Container */
+    .container {
+      width: 100%;
+      max-width: 800px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 3rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      background: linear-gradient(to right, #60a5fa, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .input-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 0.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 1.1rem 1.2rem;
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+      transform: translateY(-2px);
+    }
+
+    input::placeholder {
+      color: #475569;
+    }
+
+    select option {
+      background: #1e293b;
+      color: var(--text-main);
+      padding: 10px;
+    }
+
+    button {
+      margin-top: 2.5rem;
+      width: 100%;
+      padding: 1.2rem;
+      background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4);
+      letter-spacing: 0.5px;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 25px -5px rgba(59, 130, 246, 0.5);
+      filter: brightness(1.1);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 5px 10px -5px rgba(59, 130, 246, 0.4);
+    }
+
+    .result-section {
+      margin-top: 3rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border-color);
+      display: none;
+      animation: expandIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .result-section.visible {
+      display: block;
+    }
+
+    @keyframes expandIn {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle glow on hover */
+    .metric-card:hover {
+      transform: translateX(8px);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Colored accents for each metric */
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+    }
+
+    #card-score::before { background: var(--primary); }
+    #card-advice::before { background: var(--text-main); }
+    #card-retirement::before { background: var(--accent-red); }
+    #card-tax::before { background: var(--accent-yellow); }
+    #card-insurance::before { background: var(--accent-purple); }
+
+    .metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    #score-wrapper .metric-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>AI Financial Planner</h1>
+
+    <div class="form-grid">
+      <div class="input-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="E.g. Jane Doe">
+      </div>
+      <div class="input-group">
+        <label for="age">Current Age</label>
+        <input type="number" id="age" placeholder="E.g. 28">
+      </div>
+      <div class="input-group">
+        <label for="income">Monthly Income (₹)</label>
+        <input type="number" id="income" placeholder="E.g. 150000">
+      </div>
+      <div class="input-group">
+        <label for="expenses">Monthly Expenses (₹)</label>
+        <input type="number" id="expenses" placeholder="E.g. 75000">
+      </div>
+      <div class="input-group">
+        <label for="savings">Current Savings (₹)</label>
+        <input type="number" id="savings" placeholder="E.g. 800000">
+      </div>
+      <div class="input-group">
+        <label for="goal">Primary Financial Goal</label>
+        <input type="text" id="goal" placeholder="E.g. Early Retirement">
+      </div>
+      <div class="input-group full-width">
+        <label for="risk">Risk Tolerance Profile</label>
+        <select id="risk">
+          <option value="Low">Conservative (Capital Preservation)</option>
+          <option value="Medium" selected>Moderate (Balanced Growth)</option>
+          <option value="High">Aggressive (Maximum Returns)</option>
+        </select>
+      </div>
+    </div>
+
+    <button onclick="generateAdvice()">Generate Intelligent Plan</button>
+
+    <div id="result" class="result-section">
+      <h2>📊 Your Custom Financial Roadmap</h2>
+      
+      <div class="metric-card" id="card-score">
+        <span class="metric-label">Savings Rate Score</span>
+        <span class="metric-value" id="score-wrapper"><span id="score">0</span>%</span>
+      </div>
+
+      <div class="metric-card" id="card-advice">
+        <span class="metric-label">Investment Strategy</span>
+        <span class="metric-value" id="advice" style="color: #f8fafc;"></span>
+      </div>
+
+      <div class="metric-card" id="card-retirement">
+        <span class="metric-label">Retirement Module</span>
+        <span class="metric-value" id="retirement" style="color: #fca5a5;"></span>
+      </div>
+
+      <div class="metric-card" id="card-tax">
+        <span class="metric-label">Tax Optimization</span>
+        <span class="metric-value" id="tax" style="color: #fde047;"></span>
+      </div>
+
+      <div class="metric-card" id="card-insurance">
+        <span class="metric-label">Recommended Insurance</span>
+        <span class="metric-value" id="insurance" style="color: #c084fc;"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function generateAdvice() {
+      const incomeInput = document.getElementById("income").value;
+      const expensesInput = document.getElementById("expenses").value;
+      const risk = document.getElementById("risk").value;
+      
+      const income = parseFloat(incomeInput);
+      const expenses = parseFloat(expensesInput);
+
+      if (!income || !expenses || income <= 0 || expenses < 0) {
+        alert("Please enter valid monthly income and expenses to generate your plan.");
+        return;
+      }
+
+      const savingsRate = ((income - expenses) / income) * 100;
+      let advice = "";
+
+      if (risk === "Low") {
+        advice = "Focus on stability: Fixed Deposits (30%), Govt Bonds (40%), and Large-Cap Index Funds (30%). Protect your capital while beating inflation.";
+      } else if (risk === "Medium") {
+        advice = "Balanced approach: Diversified Mutual Funds (40%), ETFs (30%), Blue-chip Stocks (20%), and Debt (10%). Steady growth with manageable risk.";
+      } else {
+        advice = "Aggressive growth: Small/Mid-Cap Stocks (40%), Equity Mutual Funds (30%), High-yield Assets (15%), and Cash Reserves (15%). Maximize potential returns.";
+      }
+
+      // Start animations
+      animateValue("score", 0, savingsRate, 1200);
+      
+      document.getElementById("advice").innerText = advice;
+      document.getElementById("retirement").innerText = `Target saving: ₹${Math.round(income * 0.2).toLocaleString()} / month consistently towards a dedicated diversified retirement portfolio.`;
+      document.getElementById("tax").innerText = "Maximize Section 80C with ELSS & PPF options. Strongly consider NPS for the additional ₹50,000 deduction under 80CCD(1B).";
+      document.getElementById("insurance").innerText = "Base Health Cover: ₹10L Family Floater minimum. Term Life Insurance: Ensure coverage of approximately ₹" + ((income * 12 * 15) / 10000000).toFixed(1) + "Cr (15x annual income).";
+
+      const resultElement = document.getElementById("result");
+      resultElement.classList.add("visible");
+      
+      // Smooth scroll slightly to show full results
+      setTimeout(() => {
+        resultElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+
+    // Number counting animation
+    function animateValue(id, start, end, duration) {
+      const obj = document.getElementById(id);
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        // easeOutQuart
+        const easeOut = 1 - Math.pow(1 - progress, 4);
+        obj.innerHTML = (start + easeOut * (end - start)).toFixed(1);
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+  </script>
+</body>
+</html>
